@@ -3,7 +3,7 @@ app:
   replicaCount: 3            # multiple instances of the app
   image:
     repository: notes-app
-    tag: "1.0.0"
+    tag: "1.0.1"
     pullPolicy: IfNotPresent  # image is imported into k3s with k3d image import
   port: 8000
   resources:
@@ -22,3 +22,11 @@ postgres:
   storageSize: 1Gi
   database: notes
   owner: notes
+
+# --- Hardened container settings (Trivy config scan) ---
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  privileged: false
+  capabilities:
+    drop: ["ALL"]

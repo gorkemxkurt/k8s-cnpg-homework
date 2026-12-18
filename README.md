@@ -68,8 +68,8 @@ helm repo add cnpg https://cloudnative-pg.github.io/charts
 helm upgrade --install cnpg cnpg/cloudnative-pg -n cnpg-system --create-namespace --wait
 
 # Uygulama imajı
-docker build -t notes-app:1.0.0 ./app
-k3d image import notes-app:1.0.0 -c hw
+docker build -t notes-app:1.0.1 ./app
+k3d image import notes-app:1.0.1 -c hw
 
 # Uygulama + PostgreSQL kümesi (Helm)
 helm upgrade --install notes ./helm/notes-app

@@ -14,15 +14,32 @@ spec:
       labels:
         {{- include "notes.selector" . | nindent 8 }}
     spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir: {}
       initContainers:
         # wait until the CNPG primary accepts connections
         - name: wait-for-db
           image: {{ .Values.postgres.imageName }}
-          command: ["sh", "-c", "until pg_isready -h {{ include "notes.pg" . }}-rw -p 5432; do echo waiting for db; sleep 3; done"]
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          command: ["sh", "-c", "until pg_isready -h {{ include "notes.pg" . }}-rw -p 5432 -U postgres -d postgres; do echo waiting for db; sleep 3; done"]
       containers:
         - name: app
           image: "{{ .Values.app.image.repository }}:{{ .Values.app.image.tag }}"
           imagePullPolicy: {{ .Values.app.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
           ports:
             - name: http
               containerPort: {{ .Values.app.port }}

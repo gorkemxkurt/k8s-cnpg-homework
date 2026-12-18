@@ -15,8 +15,8 @@ helm upgrade --install cnpg cnpg/cloudnative-pg \
   --namespace cnpg-system --create-namespace --wait
 
 # 2) Uygulama imajı -> k3s
-docker build -t notes-app:1.0.0 ./app
-k3d image import notes-app:1.0.0 -c "$CLUSTER"
+docker build -t notes-app:1.0.1 ./app
+k3d image import notes-app:1.0.1 -c "$CLUSTER"
 
 # 3) Uygulama + PostgreSQL cluster (Helm)
 helm upgrade --install notes ./helm/notes-app
