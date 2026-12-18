@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Notes on Kubernetes</title>
@@ -17,20 +17,20 @@
 <body>
 <h1>Notes on Kubernetes</h1>
 <div class="box">
-  <div>Bu isteği karşılayan pod: <code>{{ pod }}</code></div>
-  <div>Yazma DB: <code>{{ write_db.server }}</code> ({{ write_db.role }})</div>
-  <div>Okuma DB: <code>{{ read_db.server }}</code> ({{ read_db.role }})</div>
-  <small>Sayfayı yenileyin: farklı pod'lar ve farklı replikalar görünür.</small>
+  <div>Pod that handled this request: <code>{{ pod }}</code></div>
+  <div>Write DB: <code>{{ write_db.server }}</code> ({{ write_db.role }})</div>
+  <div>Read DB: <code>{{ read_db.server }}</code> ({{ read_db.role }})</div>
+  <small>Refresh the page: you will see different pods and different replicas.</small>
 </div>
 <form method="post" action="/notes">
-  <input name="body" placeholder="Yeni not..." autofocus>
-  <button>Ekle</button>
+  <input name="body" placeholder="New note..." autofocus>
+  <button>Add</button>
 </form>
 <ul>
 {% for n in notes %}
   <li>{{ n[1] }} <small>#{{ n[0] }} · {{ n[2] }} · {{ n[3].strftime('%Y-%m-%d %H:%M:%S') }}</small></li>
 {% else %}
-  <li><small>Henüz not yok.</small></li>
+  <li><small>No notes yet.</small></li>
 {% endfor %}
 </ul>
 </body>
