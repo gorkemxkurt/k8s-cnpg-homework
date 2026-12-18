@@ -1,0 +1,6 @@
+apiVersion: v2
+name: notes-app
+description: Flask notes app (multiple replicas) + CloudNativePG PostgreSQL cluster (1 primary + replicas)
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

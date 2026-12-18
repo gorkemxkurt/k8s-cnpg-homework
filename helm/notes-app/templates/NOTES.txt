@@ -1,0 +1,7 @@
+Notes app deployed: {{ .Values.app.replicaCount }} app pods, {{ .Values.postgres.instances }} PostgreSQL instances.
+
+  kubectl get pods -l app.kubernetes.io/instance={{ .Release.Name }}
+  kubectl get cluster {{ include "notes.pg" . }}
+
+Open the app:
+  http://localhost:8080  (k3d port mapping 8080 -> NodePort 30080)

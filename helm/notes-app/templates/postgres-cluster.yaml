@@ -1,0 +1,20 @@
+# CloudNativePG cluster: the operator elects one primary, the rest are
+# streaming replicas. It also creates the services:
+#   <name>-rw (primary), <name>-ro (replicas), <name>-r (any)
+# and the secret <name>-app with the connection URI.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ include "notes.pg" . }}
+  labels:
+    {{- include "notes.labels" . | nindent 4 }}
+spec:
+  instances: {{ .Values.postgres.instances }}
+  imageName: {{ .Values.postgres.imageName }}
+  primaryUpdateStrategy: unsupervised
+  storage:
+    size: {{ .Values.postgres.storageSize }}
+  bootstrap:
+    initdb:
+      database: {{ .Values.postgres.database }}
+      owner: {{ .Values.postgres.owner }}

@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "notes.name" . }}
+  labels:
+    {{- include "notes.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.app.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "notes.selector" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "notes.selector" . | nindent 8 }}
+    spec:
+      initContainers:
+        # wait until the CNPG primary accepts connections
+        - name: wait-for-db
+          image: {{ .Values.postgres.imageName }}
+          command: ["sh", "-c", "until pg_isready -h {{ include "notes.pg" . }}-rw -p 5432; do echo waiting for db; sleep 3; done"]
+      containers:
+        - name: app
+          image: "{{ .Values.app.image.repository }}:{{ .Values.app.image.tag }}"
+          imagePullPolicy: {{ .Values.app.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.app.port }}
+          env:
+            # primary (read-write), from the secret CNPG generated
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "notes.pg" . }}-app
+                  key: uri
+            # replicas (read-only): same credentials, -ro service
+            - name: DB_USER
+              valueFrom: { secretKeyRef: { name: {{ include "notes.pg" . }}-app, key: username } }
+            - name: DB_PASS
+              valueFrom: { secretKeyRef: { name: {{ include "notes.pg" . }}-app, key: password } }
+            - name: DATABASE_URL_RO
+              value: "postgresql://$(DB_USER):$(DB_PASS)@{{ include "notes.pg" . }}-ro:5432/{{ .Values.postgres.database }}"
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.app.resources | nindent 12 }}
